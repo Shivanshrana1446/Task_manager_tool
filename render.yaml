@@ -1,11 +1,10 @@
 services:
   - type: web
     name: task-manager-api
-    runtime: node
-    rootDir: backend
+    runtime: docker
     plan: free
-    buildCommand: npm ci
-    startCommand: node src/server.js
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV

@@ -37,8 +37,10 @@ Keep the finished URI (with the real password swapped in) somewhere private
 Two files are now in the repo to make both platforms auto-detect the right
 setup:
 
-- **`render.yaml`** (repo root) — a Render Blueprint for the backend: Node
-  runtime, `rootDir: backend`, health check at `/health`. Secrets
+- **`render.yaml`** (repo root) — a Render Blueprint for the backend: Docker
+  runtime, built from `backend/Dockerfile` with `backend/` as its build
+  context, and a health check at `/health`. Render supplies the runtime
+  `PORT`; the container binds to it. Secrets
   (`CLIENT_URL`, `MONGODB_URI`, `JWT_SECRET`, etc.) are deliberately *not* in
   this file — you set those in Render's dashboard in step 3.
 - **`frontend/vercel.json`** — rewrites every path to `index.html` so
@@ -49,6 +51,8 @@ setup:
 1. [dashboard.render.com](https://dashboard.render.com) → **New** → **Blueprint**
    → connect your GitHub repo (`Shivanshrana1446/Task_manager_tool`). Render
    reads `render.yaml` and proposes the `task-manager-api` service — accept it.
+   The Docker service uses `backend/Dockerfile` and the `backend/` build
+   context; leave the Docker Command unset so the image's `CMD` starts the API.
 2. Before the first deploy finishes, open the service → **Environment** and
    add these (not in `render.yaml`, so they're not sitting in git):
 
@@ -67,8 +71,12 @@ setup:
 
 > **Free plan note:** Render's free web services spin down after 15 minutes
 > of inactivity and take ~30–60s to wake up on the next request — the first
-> request after idle will be slow. Fine for a demo; upgrade to a paid plan
-> to avoid it for real usage.
+> API request after idle can be slow. The frontend displays its shell
+> immediately and shows a wake-up status while the initial session check is
+> waiting; this improves perceived responsiveness but does not prevent the
+> service from sleeping. Fine for a demo; upgrade to a paid plan to avoid
+> cold starts for real usage. Do not use periodic keep-alive requests to work
+> around the free-plan idle behavior.
 
 ## 4. Deploy the frontend on Vercel
 

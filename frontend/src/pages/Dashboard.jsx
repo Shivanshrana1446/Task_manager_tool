@@ -47,13 +47,32 @@ const CARDS = [
 
 const Dashboard = () => {
   const user = useSelector((state) => state.auth.user);
-  const { data: summary, isLoading } = useDashboardSummary();
+  const { data: summary, isLoading, isError, isFetching, refetch } = useDashboardSummary();
 
   const greetingHour = new Date().getHours();
   const greeting =
     greetingHour < 12 ? 'Good morning' : greetingHour < 18 ? 'Good afternoon' : 'Good evening';
 
   const isTeamMember = summary?.scope === 'member' && summary.charts.teamPerformance.length === 0;
+
+  if (isError && !summary) {
+    return (
+      <div className="mx-auto max-w-2xl rounded-xl border border-border bg-surface p-6 text-center">
+        <h1 className="text-lg font-semibold">Dashboard unavailable</h1>
+        <p className="mt-2 text-sm text-foreground/60">
+          We couldn&apos;t load your dashboard. Your account is still signed in.
+        </p>
+        <button
+          type="button"
+          className="mt-4 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white"
+          onClick={() => refetch()}
+          disabled={isFetching}
+        >
+          {isFetching ? 'Retrying...' : 'Try again'}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -63,6 +82,19 @@ const Dashboard = () => {
         animate="show"
         className="mx-auto flex max-w-7xl flex-col gap-6"
       >
+        {isError && (
+          <div className="rounded-lg border border-amber-500/40 p-4 text-sm" role="alert">
+            Dashboard refresh failed. Showing the last available data.{' '}
+            <button
+              type="button"
+              className="font-semibold underline disabled:opacity-60"
+              onClick={() => refetch()}
+              disabled={isFetching}
+            >
+              {isFetching ? 'Retrying...' : 'Retry'}
+            </button>
+          </div>
+        )}
         <motion.div variants={itemVariants}>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             {greeting}, {user?.name?.split(' ')[0]}

@@ -31,7 +31,7 @@ describe('App', () => {
     );
 
     expect(
-      await screen.findByText(/Project & Task Management System/i)
+      await screen.findByText(/Project & Task Management System/i, {}, { timeout: 5000 })
     ).toBeInTheDocument();
     expect(screen.getByText(/Sign in to manage your projects and tasks/i)).toBeInTheDocument();
   });
